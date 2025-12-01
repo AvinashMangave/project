@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
         with:
           # By default, this action checks out the ref that triggered the workflow run.
           # We need to check out the branch that the workflow is running on,
