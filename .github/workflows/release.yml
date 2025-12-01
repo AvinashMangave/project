@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'The version bump to apply (e.g. patch, minor, major, prepatch, preminor, premajor, prerelease).'
+        required: true
+        default: 'patch'
+      tag:
+        description: 'The tag for the release (e.g. latest, next, beta, v1.x)'
+        required: true
+        default: 'latest'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          # By default, this action checks out the ref that triggered the workflow run.
+          # We need to check out the branch that the workflow is running on,
+          # in order to get the latest changes from that branch.
+          ref: ${{ github.ref }}
+          token: ${{ secrets.AXIOS_BOT_TOKEN }}
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+      - name: Prepare
+        run: |
+          npm install
+          npm run test
+      - name: Get next version
+        id: version
+        run: |
+          npm run release:info -- --increment ${{ github.event.inputs.bump }} | grep 'Next version:' | awk '{print $3}' | xargs -I {} echo "version={}" >> $GITHUB_OUTPUT
+      - name: Git config
+        run: |
+          git config --global user.name "Axios Bot"
+          git config --global user.email "axios-bot@users.noreply.github.com"
+      - name: Release
+        run: |
+          npm run release:no-npm -- --increment ${{ github.event.inputs.bump }} --ci
+      - name: Publish to NPM
+        id: publish
+        uses: JS-DevTools/npm-publish@v1
+        with:
+          token: ${{ secrets.NPM_TOKEN }}
+          tag: ${{ github.event.inputs.tag }}
+      - name: Notify published PRs
+        if: steps.publish.outputs.type
+        run: |
+          node ./bin/actions/notify_published.js --tag ${{ steps.version.outputs.version }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Update Sponsors
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore(sponsors): update sponsors list"
+          file_pattern: 'README.md'
+          branch: main
+

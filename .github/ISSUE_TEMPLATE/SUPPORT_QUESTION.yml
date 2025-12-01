@@ -1,0 +1,16 @@
+name: "\U0001F481 Support question"
+description: "Ask a question about axios. This will be converted to a GitHub Discussion."
+labels: [ "question" ]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not submit an issue for a support question.  
+        Instead, ask a question on [Stack Overflow](https://stackoverflow.com/questions/tagged/axios) or [Gitter](https://gitter.im/axios/axios).
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: Please ask your question here.
+    validations:
+      required: true

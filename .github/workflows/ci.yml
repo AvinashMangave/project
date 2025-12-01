@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - v1.x
+      - "v??.x"
+  pull_request:
+    branches:
+      - main
+      - v1.x
+      - "v??.x"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Use Node.js 18.x
+        uses: actions/setup-node@v2
+        with:
+          node-version: 18.x
+      - run: npm install
+      - run: npm run test:eslint
+  test_latest:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [18.x]
+    steps:
+      - uses: actions/checkout@v2
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v2
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm install
+      - run: npm run build --if-present
+      - run: npm test
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [14.x, 16.x]
+    steps:
+      - uses: actions/checkout@v2
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v2
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm install
+      - run: npm run build --if-present
+      - run: npm test
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Repository"
+        uses: actions/checkout@v3
+      - name: "Dependency Review"
+        uses: actions/dependency-review-action@v3
+        with:
+          # You can define a list of allowed licenses in an external file
+          allow-licenses: "MIT, Apache-2.0, ISC"
+          # You can define a list of packages to deny by version in an external file
+          #deny-packages: ...
+          # You can define a list of packages to deny by version in an external file and override that list here
+          #deny-versions: ...
+
+          # You can define a list of packages to deny by name in an external file
+          #deny-packages: ...
+          # You can define a list of packages to deny by name in an external file and override that list here
+          #deny-groups: ...
+          # You can define the severity of the alert (low, moderate, high, or critical)
+          fail-on-severity: low
+          # You can define the scope of the dependencies to check (development, runtime, or unknown)
+          #fail-on-scope: development, runtime
+          # You can define a list of vulnerability IDs to ignore
+          #allow-ghsas: ...

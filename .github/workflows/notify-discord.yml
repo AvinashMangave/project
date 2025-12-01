@@ -1,0 +1,19 @@
+name: Notify Discord on Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify Discord
+        uses: Ilshidur/action-discord@master
+        with:
+          args: |
+            A new version of axios has been released!
+            Version: {{ GITHUB_EVENT.release.tag_name }}
+            URL: {{ GITHUB_EVENT.release.html_url }}
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}

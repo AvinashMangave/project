@@ -1,0 +1,49 @@
+name: "\U0001F680 Feature request"
+description: "Suggest a feature or enhancement for axios"
+labels: [ "feature" ]
+body:
+  - type: textarea
+    id: problem-and-solution
+    attributes:
+      label: Is your feature request related to a problem? Please describe.
+      description: |
+        A clear and concise description of what the problem is.
+        E.g. I'm always frustrated when [...]
+    validations:
+      required: true
+  - type: textarea
+    id: describe-the-solution
+    attributes:
+      label: Describe the solution you'd like
+      description: |
+        A clear and concise description of what you want to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: api-design
+    attributes:
+      label: API design
+      description: |
+        A clear and concise description of the API you'd like to see.
+      placeholder: |
+        ```js
+        axios.get(/* ... */);
+        ```
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Describe alternatives you've considered
+      description: |
+        A clear and concise description of any alternative solutions or features you've considered.
+  - type: textarea
+    id: add-context
+    attributes:
+      label: Additional context
+      description: |
+        Add any other context or screenshots about the feature request here.
+  - type: markdown
+    attributes:
+      value: |
+        * Please make sure you have read the [Contributing Guide](https://github.com/axios/axios/blob/master/CONTRIBUTING.md).
